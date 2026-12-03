@@ -93,4 +93,7 @@
     <string name="detail_vlhkost">Vlhkost: %1$d %%</string>
     <string name="detail_vitr">Rychlost větru: %1$.1f km/h</string>
     <string name="detail_cas_mereni">Čas měření: %1$s</string>
+
+    <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
+    <string name="prepnout_jednotky">°C / °F</string>
 </resources>

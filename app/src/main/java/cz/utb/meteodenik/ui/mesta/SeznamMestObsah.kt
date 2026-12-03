@@ -49,6 +49,7 @@ fun SeznamMestObsah(
             items(stav.mesta, key = { it.mesto.id }) { radek ->
                 MestoKarta(
                     radek = radek,
+                    jednotka = stav.jednotka,
                     onMestoKliknuto = onMestoKliknuto,
                 )
             }

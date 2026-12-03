@@ -16,7 +16,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.R
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.ui.textProUzivatele
@@ -26,6 +28,7 @@ import java.time.LocalDateTime
 @Composable
 fun MestoKarta(
     radek: MestoSPocasim,
+    jednotka: JednotkaTeploty,
     onMestoKliknuto: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -37,18 +40,17 @@ fun MestoKarta(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = radek.mesto.nazev, style = MaterialTheme.typography.titleMedium)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = radek.pocasi?.let { stringResource(R.string.teplota_format, it.teplotaC) }
-                        ?: stringResource(R.string.teplota_chybi),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                if (radek.pocasi != null) {
+            val pocasi = radek.pocasi
+            if (pocasi == null) {
+                Text(stringResource(R.string.teplota_chybi))
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Teplota(stupneC = pocasi.teplotaC, jednotka = jednotka)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = "•", style = MaterialTheme.typography.bodyMedium)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = stringResource(radek.pocasi.stav.textProUzivatele()),
+                        text = stringResource(pocasi.stav.textProUzivatele()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -73,6 +75,7 @@ private fun MestoKartaPreview() {
                     stav = StavPocasi.POLOJASNO,
                 ),
             ),
+            jednotka = JednotkaTeploty.CELSIUS,
             onMestoKliknuto = {},
         )
     }
