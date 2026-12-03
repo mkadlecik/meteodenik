@@ -22,6 +22,7 @@ class MeteoRepositoryImpl @Inject constructor(
     private val geoApi: GeoApi
 ) : MeteoRepository {
 
+    // Offline-first: čtení probíhá výhradně z Room databáze, obnova ze sítě zapisuje do databáze.
     override fun sledujMesta(): Flow<List<MestoSPocasim>> =
         dao.sledujMestaSMerenimi().map { radky -> radky.map { it.doDomeny() } }
 
