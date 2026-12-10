@@ -88,4 +88,12 @@
 
     <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
     <string name="prepnout_jednotky">°C / °F</string>
+
+    <!-- sharing and export (lesson 10) -->
+    <string name="export_csv">Export CSV</string>
+    <string name="export_csv_popis">Export cities to CSV</string>
+    <string name="export_chooser">Share CSV export</string>
+    <string name="export_selhal">CSV export failed</string>
+    <string name="vyber_obrazek">Select image</string>
+    <string name="obrazek_mesta">City image</string>
 </resources>

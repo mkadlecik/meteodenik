@@ -1,6 +1,7 @@
 package cz.utb.meteodenik.ui.detail
 
 import android.content.res.Configuration
+import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -11,6 +12,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,6 +23,7 @@ import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
+import cz.utb.meteodenik.ui.VyberObrazkuProMesto
 import cz.utb.meteodenik.ui.textProUzivatele
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import java.time.LocalDateTime
@@ -31,10 +34,17 @@ fun DetailObrazovka(
     onZpet: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = hiltViewModel(),
+    obrazekViewModel: ObrazekMestaViewModel = hiltViewModel(),
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
+    val mestoId = stav.mesto?.id ?: 1
+    val ulozenaAdresa by remember(mestoId) { obrazekViewModel.adresa(mestoId) }
+        .collectAsStateWithLifecycle(initialValue = null)
+
     DetailObsah(
         stav = stav,
+        ulozenaAdresaObrazku = ulozenaAdresa,
+        onVybranObrazek = { uri -> obrazekViewModel.uloz(mestoId, uri.toString()) },
         onZpet = onZpet,
         modifier = modifier,
     )
@@ -43,6 +53,8 @@ fun DetailObrazovka(
 @Composable
 private fun DetailObsah(
     stav: DetailUiState,
+    ulozenaAdresaObrazku: String?,
+    onVybranObrazek: (Uri) -> Unit,
     onZpet: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -93,6 +105,11 @@ private fun DetailObsah(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    VyberObrazkuProMesto(
+                        ulozenaAdresa = ulozenaAdresaObrazku,
+                        onVybrano = onVybranObrazek,
+                    )
                 } else {
                     Text(
                         text = stringResource(R.string.teplota_chybi),
@@ -131,6 +148,8 @@ private fun DetailObrazovkaPreview() {
                     stav = StavPocasi.POLOJASNO,
                 ),
             ),
+            ulozenaAdresaObrazku = null,
+            onVybranObrazek = {},
             onZpet = {},
         )
     }
