@@ -16,6 +16,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
+// Cvičení 10.2: Vlastní ContentProvider se dvěma tvary URI (seznam a položka)
 class MestaProvider : ContentProvider() {
 
     private companion object {
@@ -29,6 +30,8 @@ class MestaProvider : ContentProvider() {
         fun mestoDao(): MestoDao
     }
 
+    // Hilt neprovádí injekci do ContentProvideru při jeho vzniku a onCreate() běží ještě před Application.onCreate(), proto si DAO bereme líně skrze Hilt EntryPoint až při prvním dotazu.
+    // Room podporuje blokující dotazy jen mimo hlavní vlákno; v ContentProvideru jsou potřeba, protože rozhraní query/insert/delete je synchronní a nemá suspend.
     private val dao: MestoDao by lazy {
         val aplikace = requireNotNull(context).applicationContext
         EntryPointAccessors.fromApplication(aplikace, MestaProviderVstup::class.java).mestoDao()
@@ -110,6 +113,7 @@ class MestaProvider : ContentProvider() {
         return smazano
     }
 
+    // update() není v MestaProvideru podporováno, protože MestaProvider slouží jen pro čtení, vkládání a mazání měst.
     override fun update(
         uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
     ): Int = throw UnsupportedOperationException("MestaProvider je jen pro čtení, vkládání a mazání")
