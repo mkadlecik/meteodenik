@@ -1,5 +1,6 @@
 package cz.utb.meteodenik.di
 
+import android.util.Log
 import cz.utb.meteodenik.BuildConfig
 import cz.utb.meteodenik.data.remote.GeoApi
 import cz.utb.meteodenik.data.remote.MeteoApi
@@ -37,6 +38,7 @@ object SitModul {
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .apply {
+            Log.i("ApiKlic", "Použitý API klíč z BuildConfig: ${BuildConfig.METEO_API_KLIC}")
             if (BuildConfig.DEBUG) {
                 addInterceptor(HttpLoggingInterceptor().apply {
                     level = HttpLoggingInterceptor.Level.BODY
