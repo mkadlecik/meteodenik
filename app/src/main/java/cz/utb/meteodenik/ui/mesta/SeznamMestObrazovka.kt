@@ -11,6 +11,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.work.WorkManager
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.prace.Planovac
 
@@ -30,6 +32,15 @@ fun SeznamMestObrazovka(
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    val workManager = WorkManager.getInstance(context)
+    val workInfos by workManager.getWorkInfosForUniqueWorkFlow(Planovac.JMENO_HISTORIE_AKTUALIZACE)
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val stavUlohy = workInfos.firstOrNull()?.state?.name ?: "ENQUEUED"
+
+    LaunchedEffect(Unit) {
+        Planovac.naplanujHistorii(context)
+    }
 
     Scaffold(modifier = modifier) { insety ->
         Column(modifier = Modifier.padding(insety)) {
@@ -64,6 +75,12 @@ fun SeznamMestObrazovka(
                     Text("Aktualizovat hned")
                 }
             }
+            Text(
+                text = "Stav úlohy: $stavUlohy",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            HistorieSekce()
             SeznamMestObsah(
                 stav = stav,
                 onZkusitZnovu = { viewModel.obnov(vynutit = true) },
